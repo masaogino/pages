@@ -1,1 +1,1 @@
-# pages
+# masaogino.github.io
