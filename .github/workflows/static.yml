@@ -1,0 +1,55 @@
+# Modified workflow to build Vite and deploy the dist folder
+name: Deploy Vite site to Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build_and_deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 1. Set up Node.js so you can run npm commands
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      # 2. Execute your custom build script
+      - name: Run build script
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      # 3. Setup Pages environment
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      # 4. IMPORTANT: Change path from '.' to './dist'
+      # This ensures only your compiled files are published
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+      # 5. Deploy the uploaded dist folder
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
